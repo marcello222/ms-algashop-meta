@@ -116,6 +116,23 @@ Permite validar regras em sequência.
 ### Dependency Injection
 Reduz acoplamento e melhora testes e manutenção.
 
+## Arquitetura alvo na AWS
+
+Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especialista Microsserviços da AlgaWorks. Hoje só o serviço **Ordering** tem código neste repositório.
+
+<img src="https://raw.githubusercontent.com/marcello222/marcello222/main/assets/hero.svg" width="100%" alt="Arquitetura alvo do AlgaShop na AWS, com o serviço Ordering em desenvolvimento.">
+
+| Camada | Tecnologias | Patterns |
+|---|---|---|
+| Entrada | Angular, Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, Service Discovery |
+| Rede | Amazon VPC, subnets públicas e privadas, Internet Gateway, NAT Gateway | |
+| Serviços | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker |
+| Eventos | Amazon MSK (Kafka), Debezium | Saga, Outbox, Idempotência, Dead Letter |
+| Dados | Amazon RDS (PostgreSQL), MongoDB, ElastiCache (Valkey), Amazon S3 | |
+| Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
+| Infraestrutura e entrega | OpenTofu, Docker, GitLab CI/CD | |
+| Observabilidade | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | |
+
 ## Arquitetura em evolução
 
 A ideia do projeto é evoluir em etapas:
