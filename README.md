@@ -124,9 +124,10 @@ Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especiali
 
 | Camada | Tecnologias | Patterns |
 |---|---|---|
-| Entrada | Angular, Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, Service Discovery |
+| Entrada | E-commerce Web App, Admin Web App (Angular), Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, Service Discovery |
 | Rede | Amazon VPC, subnets públicas e privadas, Internet Gateway, NAT Gateway | |
-| Serviços | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker |
+| Microsserviços | Ordering, Product Catalog, Billing, Billing Scheduler, Notifications, Insights, Auth Server | Bancos separados por contexto |
+| Execução | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker |
 | Eventos | Amazon MSK (Kafka), Debezium | Saga, Outbox, Idempotência, Dead Letter |
 | Dados | Amazon RDS (PostgreSQL), MongoDB, ElastiCache (Valkey), Amazon S3 | |
 | Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
