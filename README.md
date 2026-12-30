@@ -134,9 +134,9 @@ Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especiali
 | Infraestrutura e entrega | OpenTofu, Docker, GitLab CI/CD | |
 | Observabilidade | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | |
 
-## Possível evolução: serviços nativos da AWS
+## Desafio pessoal: evoluir para serviços nativos da AWS
 
-Depois de concluir o projeto com Kafka, pretendo evoluir para esta versão. É uma alternativa minha, não faz parte da formação, e ainda não tem código.
+Este é o desafio que defini para mim depois de terminar o AlgaShop: evoluir a versão com Kafka para os serviços nativos da AWS, mexendo o mínimo possível nas regras de negócio. É uma iniciativa minha, não faz parte da formação, e ainda não tem código.
 
 <img src="docs/arquitetura-aws-nativa.svg" width="100%" alt="Alternativa do AlgaShop com SNS, SQS, Step Functions, Lambda, EventBridge e CloudFormation.">
 
@@ -146,6 +146,15 @@ Depois de concluir o projeto com Kafka, pretendo evoluir para esta versão. É u
 | Saga por eventos | AWS Step Functions e AWS Lambda | O fluxo de cobrança e estorno fica visível em um só lugar |
 | Billing Scheduler | Amazon EventBridge e AWS Lambda | A tarefa agendada deixa de ser um serviço sempre ligado |
 | OpenTofu | AWS CloudFormation | Infraestrutura como código com a ferramenta da própria AWS |
+
+**Etapas do desafio**
+
+- [ ] Concluir o AlgaShop com Kafka, como na formação
+- [ ] Trocar o Kafka por SNS e SQS no Notifications
+- [ ] Levar a troca para o Insights
+- [ ] Passar a cobrança agendada para EventBridge e Lambda
+- [ ] Orquestrar a saga do pedido com Step Functions
+- [ ] Criar a infraestrutura com CloudFormation
 
 ## Arquitetura em evolução
 
