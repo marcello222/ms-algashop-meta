@@ -129,7 +129,7 @@ Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especiali
 | Microsserviços | Ordering, Product Catalog, Billing, Billing Scheduler, Notifications, Insights, Auth Server | Bancos separados por contexto |
 | Execução | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker |
 | Eventos | Amazon MSK (Kafka), Debezium | Saga, Outbox, Idempotência, Dead Letter |
-| Dados | Amazon RDS (PostgreSQL), MongoDB, ElastiCache (Valkey), Amazon S3 | |
+| Dados | Amazon RDS (PostgreSQL), Amazon DocumentDB (API do MongoDB), ElastiCache (Valkey), Amazon S3 | |
 | Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
 | Infraestrutura e entrega | OpenTofu, Docker, GitLab CI/CD | |
 | Observabilidade | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | |
