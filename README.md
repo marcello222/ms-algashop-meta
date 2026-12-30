@@ -54,6 +54,26 @@ ms-algashop-meta/
 
 ## Padrões e conceitos em estudo
 
+### Bounded Context
+Limite em que um modelo de domínio e seus termos têm um só significado. Cada contexto vira um microsserviço.
+
+Exemplo:
+- `ms-algashop-ordering` é o contexto de pedidos e clientes
+
+### Typed ID
+Identificadores com tipo próprio, que impedem trocar o id de um pedido pelo de um cliente.
+
+Exemplos:
+- `OrderId`
+- `CustomerId`
+- `ProductId`
+
+### Test Data Builder
+Monta objetos prontos para os testes.
+
+Exemplo:
+- `CustomerTestDataBuilder`
+
 ### Entity
 Entidades com identidade própria, que mudam ao longo do tempo.
 
@@ -124,11 +144,11 @@ Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especiali
 
 | Camada | Tecnologias | Patterns |
 |---|---|---|
-| Entrada | E-commerce Web App, Admin Web App (Angular), Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, Service Discovery |
+| Entrada | E-commerce Web App, Admin Web App (Angular), Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, API Composition, Service Discovery, Load Balancing |
 | Rede | Amazon VPC, subnets públicas e privadas, Internet Gateway, NAT Gateway | |
-| Microsserviços | Ordering, Product Catalog, Billing, Billing Scheduler, Notifications, Insights, Auth Server | Bancos separados por contexto |
-| Execução | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker |
-| Eventos | Amazon MSK (Kafka), Debezium | Saga, Outbox, Idempotência, Dead Letter |
+| Microsserviços | Ordering, Product Catalog, Billing, Billing Scheduler, Notifications, Insights, Auth Server | Bounded Context, Aggregate, Domain Event, bancos separados por contexto |
+| Execução | Amazon EKS com node groups EC2, HPA e Helm, Spring Boot | Arquitetura Hexagonal, Circuit Breaker, Retry, Timeout, Health Check |
+| Eventos | Amazon MSK (Kafka), Debezium | Saga, Transactional Outbox, Event Notification, CDC, Idempotência, Dead Letter |
 | Dados | Amazon RDS (PostgreSQL), Amazon DocumentDB (API do MongoDB), ElastiCache (Valkey), Amazon S3 | |
 | Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
 | Infraestrutura e entrega | OpenTofu, Docker, GitLab CI/CD | |
