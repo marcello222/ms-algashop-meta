@@ -1,10 +1,11 @@
 package com.algaworks.algashop.ordering.domain.entity;
 
+import com.algaworks.algashop.ordering.domain.exception.OrderCannotBePlacedException;
+import com.algaworks.algashop.ordering.domain.exception.OrderInvalidShippingDeliveryDateException;
 import com.algaworks.algashop.ordering.domain.exception.OrderStatusCannotBeChangedException;
 import com.algaworks.algashop.ordering.domain.valueobject.*;
 import com.algaworks.algashop.ordering.domain.valueobject.id.CustomerId;
 import com.algaworks.algashop.ordering.domain.valueobject.id.OrderId;
-import com.algaworks.algashop.ordering.domain.valueobject.id.OrderItemId;
 import com.algaworks.algashop.ordering.domain.valueobject.id.ProductId;
 import lombok.Builder;
 
@@ -40,6 +41,7 @@ public class Order {
 
     private Set<OrderItem> items;
 
+    // Reconstrói um pedido que já existe, com todos os dados informados
     @Builder(builderClassName = "ExistingOrderBuilder", builderMethodName = "existing")
     public Order(OrderId id, CustomerId customerId,
                  Money totalAmount, Quantity totalItems,
@@ -66,6 +68,7 @@ public class Order {
         this.setItems(items);
     }
 
+    // Cria um pedido novo, em rascunho, vazio e com os totais zerados
     public static Order draft(CustomerId customerId) {
         return new Order(
                 new OrderId(),
@@ -86,6 +89,7 @@ public class Order {
         );
     }
 
+    // Adiciona um item ao pedido e recalcula o valor total e a quantidade
     public void addItem(ProductId productId, ProductName productName,
                         Money price, Quantity quantity) {
 
@@ -106,87 +110,147 @@ public class Order {
         this.recalculateTotals();
     }
 
+    // Fecha o pedido: exige entrega, cobrança, data prevista, frete, forma de pagamento e itens
     public void place() {
-        //TODO Business rules!
+        Objects.requireNonNull(this.shipping());
+        Objects.requireNonNull(this.billing());
+        Objects.requireNonNull(this.expectedDeliveryDate());
+        Objects.requireNonNull(this.shippingCost());
+        Objects.requireNonNull(this.paymentMethod());
+        Objects.requireNonNull(this.items());
+
+        if (this.items().isEmpty()) {
+            throw new OrderCannotBePlacedException(this.id());
+        }
+
+        this.setPlacedAt(OffsetDateTime.now());
         this.changeStatus(OrderStatus.PLACED);
     }
 
-    private void changeStatus(OrderStatus newStatus) {
-        Objects.requireNonNull(newStatus);
-        if (this.status().canNotChangeTo(newStatus)) {
-            throw new OrderStatusCannotBeChangedException(this.id(), this.status(), newStatus);
-        }
-        this.setStatus(newStatus);
+    // Marca o pedido como pago (só é permitido se ele já foi fechado)
+    public void markAsPaid() {
+        this.setPaidAt(OffsetDateTime.now());
+        this.changeStatus(OrderStatus.PAID);
     }
 
+    // Troca a forma de pagamento
+    public void changePaymentMethod(PaymentMethod paymentMethod) {
+        Objects.requireNonNull(paymentMethod);
+        this.setPaymentMethod(paymentMethod);
+    }
+
+    // Troca os dados de cobrança
+    public void changeBilling(BillingInfo billing) {
+        Objects.requireNonNull(billing);
+        this.setBilling(billing);
+    }
+
+    // Troca a entrega, o frete e a data prevista; recusa data no passado (não recalcula o total)
+    public void changeShipping(ShippingInfo shipping, Money shippingCost, LocalDate expectedDeliveryDate) {
+        Objects.requireNonNull(shipping);
+        Objects.requireNonNull(shippingCost);
+        Objects.requireNonNull(expectedDeliveryDate);
+
+        if (expectedDeliveryDate.isBefore(LocalDate.now())) {
+            throw new OrderInvalidShippingDeliveryDateException(this.id());
+        }
+
+        this.setShipping(shipping);
+        this.setShippingCost(shippingCost);
+        this.setExpectedDeliveryDate(expectedDeliveryDate);
+    }
+
+    // Informa se o pedido está em rascunho
     public boolean isDraft() {
         return OrderStatus.DRAFT.equals(this.status());
     }
 
+    // Informa se o pedido está fechado, aguardando pagamento
     public boolean isPlaced() {
         return OrderStatus.PLACED.equals(this.status());
     }
 
+    // Informa se o pedido está pago
+    public boolean isPaid() {
+        return OrderStatus.PAID.equals(this.status());
+    }
+
+    // Retorna o identificador do pedido
     public OrderId id() {
         return id;
     }
 
+    // Retorna o identificador do cliente
     public CustomerId customerId() {
         return customerId;
     }
 
+    // Retorna o valor total do pedido
     public Money totalAmount() {
         return totalAmount;
     }
 
+    // Retorna a quantidade total de itens
     public Quantity totalItems() {
         return totalItems;
     }
 
+    // Retorna quando o pedido foi fechado
     public OffsetDateTime placedAt() {
         return placedAt;
     }
 
+    // Retorna quando o pedido foi pago
     public OffsetDateTime paidAt() {
         return paidAt;
     }
 
+    // Retorna quando o pedido foi cancelado
     public OffsetDateTime canceledAt() {
         return canceledAt;
     }
 
+    // Retorna quando o pedido ficou pronto
     public OffsetDateTime readyAt() {
         return readyAt;
     }
 
+    // Retorna os dados de cobrança
     public BillingInfo billing() {
         return billing;
     }
 
+    // Retorna os dados de entrega
     public ShippingInfo shipping() {
         return shipping;
     }
 
+    // Retorna o status atual do pedido
     public OrderStatus status() {
         return status;
     }
 
+    // Retorna a forma de pagamento
     public PaymentMethod paymentMethod() {
         return paymentMethod;
     }
 
+    // Retorna o valor do frete
     public Money shippingCost() {
         return shippingCost;
     }
 
+    // Retorna a data prevista de entrega
     public LocalDate expectedDeliveryDate() {
         return expectedDeliveryDate;
     }
 
+    // Retorna os itens em uma coleção que não pode ser alterada por fora
     public Set<OrderItem> items() {
         return Collections.unmodifiableSet(this.items);
     }
 
+    // Soma os itens e o frete para atualizar o valor total e a quantidade
     private void recalculateTotals() {
         BigDecimal totalItemsAmount = this.items().stream().map(i -> i.totalAmount().value())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -207,72 +271,97 @@ public class Order {
         this.setTotalItems(new Quantity(totalItemsQuantity));
     }
 
+    // Muda o status, se a transição for permitida
+    private void changeStatus(OrderStatus newStatus) {
+        Objects.requireNonNull(newStatus);
+        if (this.status().canNotChangeTo(newStatus)) {
+            throw new OrderStatusCannotBeChangedException(this.id(), this.status(), newStatus);
+        }
+        this.setStatus(newStatus);
+    }
+
+    // Define o identificador (uso interno)
     private void setId(OrderId id) {
         Objects.requireNonNull(id);
         this.id = id;
     }
 
+    // Define o cliente (uso interno)
     private void setCustomerId(CustomerId customerId) {
         Objects.requireNonNull(customerId);
         this.customerId = customerId;
     }
 
+    // Define o valor total (uso interno)
     private void setTotalAmount(Money totalAmount) {
         Objects.requireNonNull(totalAmount);
         this.totalAmount = totalAmount;
     }
 
+    // Define a quantidade de itens (uso interno)
     private void setTotalItems(Quantity totalItems) {
         Objects.requireNonNull(totalItems);
         this.totalItems = totalItems;
     }
 
+    // Define a data de fechamento (uso interno)
     private void setPlacedAt(OffsetDateTime placedAt) {
         this.placedAt = placedAt;
     }
 
+    // Define a data de pagamento (uso interno)
     private void setPaidAt(OffsetDateTime paidAt) {
         this.paidAt = paidAt;
     }
 
+    // Define a data de cancelamento (uso interno)
     private void setCanceledAt(OffsetDateTime canceledAt) {
         this.canceledAt = canceledAt;
     }
 
+    // Define a data em que ficou pronto (uso interno)
     private void setReadyAt(OffsetDateTime readyAt) {
         this.readyAt = readyAt;
     }
 
+    // Define a cobrança (uso interno)
     private void setBilling(BillingInfo billing) {
         this.billing = billing;
     }
 
+    // Define a entrega (uso interno)
     private void setShipping(ShippingInfo shipping) {
         this.shipping = shipping;
     }
 
+    // Define o status (uso interno)
     private void setStatus(OrderStatus status) {
         Objects.requireNonNull(status);
         this.status = status;
     }
 
+    // Define a forma de pagamento (uso interno)
     private void setPaymentMethod(PaymentMethod paymentMethod) {
         this.paymentMethod = paymentMethod;
     }
 
+    // Define o frete (uso interno)
     private void setShippingCost(Money shippingCost) {
         this.shippingCost = shippingCost;
     }
 
+    // Define a data prevista de entrega (uso interno)
     private void setExpectedDeliveryDate(LocalDate expectedDeliveryDate) {
         this.expectedDeliveryDate = expectedDeliveryDate;
     }
 
+    // Define os itens (uso interno)
     private void setItems(Set<OrderItem> items) {
         Objects.requireNonNull(items);
         this.items = items;
     }
 
+    // Dois pedidos são iguais quando têm o mesmo identificador
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
@@ -280,8 +369,10 @@ public class Order {
         return Objects.equals(id, order.id);
     }
 
+    // Gera o código hash a partir do identificador
     @Override
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
 }
