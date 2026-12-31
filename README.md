@@ -153,7 +153,7 @@ Este é o desenho de onde quero chegar, com serviços nativos da AWS. É um desa
 | Dados | Amazon RDS (PostgreSQL), Amazon DocumentDB (API do MongoDB), ElastiCache (Valkey), Amazon S3 | |
 | Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
 | Infraestrutura e entrega | AWS CloudFormation, Docker, GitLab CI/CD | |
-| Observabilidade | Amazon CloudWatch | |
+| Observabilidade | OpenTelemetry, Amazon CloudWatch, AWS X-Ray, Amazon Managed Grafana | Logs centralizados, Tracing distribuído, Métricas e alertas, Correlation ID |
 
 ## Etapa 1: versão do curso, com Kafka
 
@@ -180,6 +180,7 @@ Este é o desenho de onde quero chegar, com serviços nativos da AWS. É um desa
 | Amazon MSK (Kafka) | Amazon SNS e Amazon SQS | Menos operação, mas sem reler eventos antigos como no Kafka |
 | Saga por eventos | AWS Step Functions e AWS Lambda | O fluxo de cobrança e estorno fica visível em um só lugar |
 | Billing Scheduler | Amazon EventBridge e AWS Lambda | A tarefa agendada deixa de ser um serviço sempre ligado |
+| Prometheus, Loki, Tempo e Grafana | Amazon CloudWatch, AWS X-Ray e Amazon Managed Grafana | O OpenTelemetry continua nos serviços; muda só para onde os dados vão |
 | OpenTofu | AWS CloudFormation | Infraestrutura como código com a ferramenta da própria AWS |
 
 **Etapas do desafio**
@@ -189,6 +190,7 @@ Este é o desenho de onde quero chegar, com serviços nativos da AWS. É um desa
 - [ ] Levar a troca para o Insights
 - [ ] Passar a cobrança agendada para EventBridge e Lambda
 - [ ] Orquestrar a saga do pedido com Step Functions
+- [ ] Levar logs, métricas e traces para CloudWatch e X-Ray
 - [ ] Criar a infraestrutura com CloudFormation
 
 ## Arquitetura em evolução
