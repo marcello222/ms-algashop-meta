@@ -138,9 +138,28 @@ Reduz acoplamento e melhora testes e manutenção.
 
 ## Arquitetura alvo na AWS
 
-Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especialista Microsserviços da AlgaWorks. Hoje só o serviço **Ordering** tem código neste repositório.
+Este é o desenho de onde quero chegar, com serviços nativos da AWS. É um desafio que defini para mim depois de concluir a versão do curso, mexendo o mínimo possível nas regras de negócio. Hoje só o serviço **Ordering** tem código neste repositório.
 
-<img src="https://raw.githubusercontent.com/marcello222/marcello222/main/assets/hero.svg" width="100%" alt="Arquitetura alvo do AlgaShop na AWS, com o serviço Ordering em desenvolvimento.">
+<img src="docs/arquitetura-aws-nativa.svg" width="100%" alt="Arquitetura alvo do AlgaShop na AWS, com SNS, SQS, Step Functions, Lambda, EventBridge e CloudFormation. O serviço Ordering está em desenvolvimento.">
+
+| Camada | Tecnologias | Patterns |
+|---|---|---|
+| Entrada | E-commerce Web App, Admin Web App (Angular), Load Balancer, Spring Cloud Gateway, OAuth2 | API Gateway, BFF, API Composition, Service Discovery, Load Balancing |
+| Rede | Amazon VPC, subnets públicas e privadas, Internet Gateway, NAT Gateway | |
+| Microsserviços | Ordering, Product Catalog, Billing, Notifications, Insights, Auth Server | Bounded Context, Aggregate, Domain Event, bancos separados por contexto |
+| Execução | Amazon EKS com node groups EC2, HPA e Helm, AWS Lambda, Spring Boot | Arquitetura Hexagonal, Circuit Breaker, Retry, Timeout, Health Check |
+| Eventos | Amazon SNS, Amazon SQS | Publish/Subscribe, Fan-out, Transactional Outbox, Idempotência, Dead Letter Queue |
+| Orquestração | AWS Step Functions, AWS Lambda, Amazon EventBridge | Saga orquestrada, tarefas agendadas |
+| Dados | Amazon RDS (PostgreSQL), Amazon DocumentDB (API do MongoDB), ElastiCache (Valkey), Amazon S3 | |
+| Segurança e configuração | AWS IAM, AWS ACM, Secrets Manager, Parameter Store | |
+| Infraestrutura e entrega | AWS CloudFormation, Docker, GitLab CI/CD | |
+| Observabilidade | Amazon CloudWatch | |
+
+## Etapa 1: versão do curso, com Kafka
+
+É a versão que estou construindo agora, seguindo a Formação Especialista Microsserviços da AlgaWorks. A adaptação para a AWS é minha.
+
+<img src="docs/arquitetura-kafka.svg" width="100%" alt="Primeira etapa do AlgaShop, com Amazon MSK (Kafka) nos eventos e OpenTofu na infraestrutura.">
 
 | Camada | Tecnologias | Patterns |
 |---|---|---|
@@ -154,13 +173,9 @@ Este é o desenho de onde o projeto quer chegar, seguindo a Formação Especiali
 | Infraestrutura e entrega | OpenTofu, Docker, GitLab CI/CD | |
 | Observabilidade | OpenTelemetry, Prometheus, Grafana, Loki, Tempo | |
 
-## Desafio pessoal: evoluir para serviços nativos da AWS
+## Da etapa 1 para a arquitetura alvo
 
-Este é o desafio que defini para mim depois de terminar o AlgaShop: evoluir a versão com Kafka para os serviços nativos da AWS, mexendo o mínimo possível nas regras de negócio. É uma iniciativa minha, não faz parte da formação, e ainda não tem código.
-
-<img src="docs/arquitetura-aws-nativa.svg" width="100%" alt="Alternativa do AlgaShop com SNS, SQS, Step Functions, Lambda, EventBridge e CloudFormation.">
-
-| Na arquitetura alvo | Na evolução | O que muda |
+| Etapa 1 (curso) | Arquitetura alvo | O que muda |
 |---|---|---|
 | Amazon MSK (Kafka) | Amazon SNS e Amazon SQS | Menos operação, mas sem reler eventos antigos como no Kafka |
 | Saga por eventos | AWS Step Functions e AWS Lambda | O fluxo de cobrança e estorno fica visível em um só lugar |
